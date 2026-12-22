@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}About | LionLink{% endblock %}
+{% block content %}
+<section class="hero" style="padding:4rem 0"><div class="container"><h1>A brokerage that works for the agent</h1><p class="lead mt-3">LionLink began with a simple question: why do agents give up a third of their commission and still chase their own payouts?</p></div></section>
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6"><h2>What we do</h2><p class="mt-3">LionLink gives licensed agents the credibility and back-office of a brokerage, with a flat fee instead of a deep split. We record each transaction, authorise the commission disbursement and issue a digital receipt, so your books are always clean.</p><p>Administrators see every agent, enquiry and transaction in a single dashboard, which means fewer delays and fewer phone calls.</p></div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-sm-6"><div class="feature"><h3>Membership</h3><p>Standard and Premium plans, both with the same 90% commission share.</p></div></div>
+          <div class="col-sm-6"><div class="feature"><h3>Transparency</h3><p>Every fee is shown on the transaction before you are paid.</p></div></div>
+          <div class="col-sm-6"><div class="feature"><h3>Authorisation</h3><p>Payouts are authorised by an administrator, never by email chains.</p></div></div>
+          <div class="col-sm-6"><div class="feature"><h3>Records</h3><p>Numbered digital receipts for every payment you receive.</p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cta-band mt-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div><h2>Ready to see the numbers?</h2><p class="mb-0">Run your own deal through the calculator.</p></div>
+      <a class="btn btn-pine btn-lg" href="{% url 'core:calculator' %}">Open the calculator</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% with n=request.resolver_match.view_name %}
+<a href="{% url 'accounts:dashboard' %}" class="{% if n == 'accounts:dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Overview</a>
+<a href="{% url 'transactions:list' %}" class="{% if n == 'transactions:list' or n == 'transactions:detail' %}active{% endif %}"><i class="bi bi-card-checklist"></i>My transactions</a>
+<a href="{% url 'transactions:create' %}" class="{% if n == 'transactions:create' %}active{% endif %}"><i class="bi bi-plus-circle"></i>Submit a deal</a>
+<a href="{% url 'core:calculator' %}"><i class="bi bi-calculator"></i>Calculator</a>
+{% endwith %}

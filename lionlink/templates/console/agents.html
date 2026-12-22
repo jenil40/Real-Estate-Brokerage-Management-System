@@ -1,0 +1,189 @@
+{% extends "dash_base.html" %}
+{% block title %}Agents | LionLink{% endblock %}
+{% block nav %}{% include "partials/console_nav.html" %}{% endblock %}
+{% block main %}
+
+<style>
+  /* ===== Admin: Agents page (only for this page) ===== */
+  .ag-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;
+    background:linear-gradient(120deg,#0F2A2E 35%,#256168);color:#fff;border-radius:18px;padding:1.7rem 2rem;
+    position:relative;overflow:hidden;box-shadow:0 18px 40px -24px rgba(15,42,46,.8);margin-bottom:1.4rem}
+  .ag-head:before{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,165,43,.35),transparent 65%)}
+  .ag-head > *{position:relative}
+  .ag-head h1{color:#fff;font-size:clamp(1.6rem,3vw,2.2rem);margin:0}
+  .ag-head p{color:#C4D8D6;margin:.3rem 0 0}
+  .ag-head .btn{display:flex;align-items:center;gap:.4rem}
+
+  /* Summary cards (counts are calculated in the browser) */
+  .ag-stat{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #DCE6E4;border-radius:14px;padding:1rem 1.15rem;height:100%}
+  .ag-stat .ic{flex:0 0 46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem}
+  .ag-stat small{color:#5C7276;font-weight:500;display:block}
+  .ag-stat .v{font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:#0F2A2E;line-height:1.15}
+  .ic-all{background:#0F2A2E;color:#E2A52B}
+  .ic-active{background:#DAF1E6;color:#17694A}
+  .ic-pending{background:#FFF1D6;color:#9A6400}
+  .ic-suspended{background:#ECECEC;color:#555}
+
+  /* Toolbar */
+  .ag-bar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin:1.4rem 0 1rem}
+  .ag-search{position:relative;flex:1 1 280px;max-width:420px}
+  .ag-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#7E9594}
+  .ag-search input{padding-left:2.6rem;height:46px}
+  .ag-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .ag-chip{border:1.5px solid #DCE6E4;background:#fff;color:#1A2D30;border-radius:99px;padding:.35rem .95rem;font-size:.9rem;font-weight:500;transition:.15s}
+  .ag-chip:hover{border-color:#0F2A2E}
+  .ag-chip.on{background:#0F2A2E;border-color:#0F2A2E;color:#fff}
+
+  /* Table */
+  .ag-table{background:#fff;border:1px solid #DCE6E4;border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -30px rgba(15,42,46,.5)}
+  .ag-table .table{margin:0;min-width:860px}
+  .ag-table thead th{background:#F2F5F4;color:#5C7276;font-size:.82rem;font-weight:600;padding:.9rem 1rem;border-bottom:1px solid #DCE6E4;white-space:nowrap}
+  .ag-table tbody td{padding:1rem;vertical-align:middle;border-color:#EDF2F1}
+  .ag-table tbody tr{transition:background .15s}
+  .ag-table tbody tr:hover{background:#F8FBFA}
+
+  .ag-person{display:flex;align-items:center;gap:.85rem}
+  .ag-av{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;
+    color:#E2A52B;background:#0F2A2E;font-size:1.05rem}
+  .ag-person strong{display:block;color:#0F2A2E;line-height:1.25}
+  .ag-person small{color:#5C7276;display:block;line-height:1.35}
+  .ag-person a{color:#5C7276;text-decoration:none}
+  .ag-person a:hover{color:#0F2A2E;text-decoration:underline}
+
+  .ag-city{display:inline-flex;align-items:center;gap:.4rem;color:#1A2D30}
+  .ag-city i{color:#B97F0E}
+  .ag-rera{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;background:#F2F5F4;border:1px solid #DCE6E4;border-radius:6px;padding:.15rem .5rem;white-space:nowrap}
+  .ag-plan{display:inline-flex;align-items:center;gap:.35rem;font-weight:600;font-size:.88rem;border-radius:99px;padding:.2rem .7rem}
+  .plan-premium{background:#0F2A2E;color:#E2A52B}
+  .plan-standard{background:#E8F0EE;color:#256168}
+
+  .ag-status{display:flex;flex-direction:column;gap:.5rem;min-width:170px}
+  .ag-status form{display:flex;gap:.4rem}
+  .ag-status .form-select{border-radius:8px;height:36px}
+  .ag-status .btn{height:36px;padding:0 .8rem}
+
+  .ag-empty{display:none;text-align:center;padding:3rem 1rem;color:#5C7276}
+  .ag-empty i{font-size:2.4rem;display:block;margin-bottom:.4rem;color:#9DB4B1}
+
+  @media (max-width:575px){
+    .ag-head{padding:1.3rem}
+    .ag-search{max-width:none}
+  }
+</style>
+
+<!-- Header -->
+<section class="ag-head">
+  <div>
+    <h1>Agents</h1>
+    <p>Verify new agents, manage membership status and review profiles.</p>
+  </div>
+  <a class="btn btn-gold" href="{% url 'console:transactions' %}"><i class="bi bi-cash-coin"></i>Go to transactions</a>
+</section>
+
+<!-- Summary -->
+<div class="row g-3">
+  <div class="col-6 col-xl-3"><div class="ag-stat"><div class="ic ic-all"><i class="bi bi-people"></i></div><div><small>All agents</small><div class="v" id="c-all">{{ agents|length }}</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="ag-stat"><div class="ic ic-active"><i class="bi bi-patch-check"></i></div><div><small>Active</small><div class="v" id="c-active">0</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="ag-stat"><div class="ic ic-pending"><i class="bi bi-hourglass-split"></i></div><div><small>Pending verification</small><div class="v" id="c-pending">0</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="ag-stat"><div class="ic ic-suspended"><i class="bi bi-slash-circle"></i></div><div><small>Suspended</small><div class="v" id="c-suspended">0</div></div></div></div>
+</div>
+
+<!-- Search + filters -->
+<div class="ag-bar">
+  <div class="ag-search">
+    <i class="bi bi-search"></i>
+    <input type="search" id="agSearch" class="form-control" placeholder="Search by name, city, email or RERA no." aria-label="Search agents">
+  </div>
+  <div class="ag-chips" role="group" aria-label="Filter by status">
+    <button type="button" class="ag-chip on" data-f="all">All</button>
+    <button type="button" class="ag-chip" data-f="pending">Pending</button>
+    <button type="button" class="ag-chip" data-f="active">Active</button>
+    <button type="button" class="ag-chip" data-f="suspended">Suspended</button>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="ag-table table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Agent</th><th>City</th><th>RERA no.</th><th>Plan</th><th>Joined</th><th>Status</th></tr>
+    </thead>
+    <tbody id="agBody">
+      {% for a in agents %}
+      <tr data-status="{{ a.status }}">
+        <td>
+          <div class="ag-person">
+            <span class="ag-av">{{ a.user.get_full_name|default:a.user.username|slice:":1"|upper }}</span>
+            <div>
+              <strong>{{ a.user.get_full_name|default:a.user.username }}</strong>
+              <small><i class="bi bi-telephone"></i> {{ a.phone }}</small>
+              <small><a href="mailto:{{ a.user.email }}"><i class="bi bi-envelope"></i> {{ a.user.email }}</a></small>
+            </div>
+          </div>
+        </td>
+        <td><span class="ag-city"><i class="bi bi-geo-alt-fill"></i>{{ a.city }}</span></td>
+        <td><span class="ag-rera">{{ a.license_no }}</span></td>
+        <td><span class="ag-plan plan-{{ a.plan }}">{% if a.plan == 'premium' %}<i class="bi bi-star-fill"></i>{% endif %}{{ a.get_plan_display }}</span></td>
+        <td>{{ a.joined_on|date:"d M Y" }}</td>
+        <td>
+          <div class="ag-status">
+            <span class="badge-s s-{{ a.status }}">{{ a.get_status_display }}</span>
+            <form method="post" action="{% url 'console:agent_status' a.pk %}">
+              {% csrf_token %}
+              <select name="status" class="form-select form-select-sm" aria-label="Status for {{ a }}">
+                {% for k,v in a.STATUS %}<option value="{{ k }}" {% if a.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-pine btn-sm" type="submit">Save</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="ag-empty" style="display:block"><i class="bi bi-people"></i>No agents have registered yet. New sign-ups will appear here for verification.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="ag-empty" id="agNone"><i class="bi bi-search"></i>No agents match your search. Try another name, city or filter.</div>
+</div>
+
+<script>
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#agBody tr[data-status]"));
+    var search = document.getElementById("agSearch");
+    var chips = document.querySelectorAll(".ag-chip");
+    var none = document.getElementById("agNone");
+    var filter = "all";
+
+    // Fill the summary counts
+    ["active", "pending", "suspended"].forEach(function (s) {
+      var el = document.getElementById("c-" + s);
+      if (el) el.textContent = rows.filter(function (r) { return r.dataset.status === s; }).length;
+    });
+
+    function apply() {
+      var q = (search.value || "").trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (r) {
+        var okStatus = filter === "all" || r.dataset.status === filter;
+        var okText = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+        var show = okStatus && okText;
+        r.style.display = show ? "" : "none";
+        if (show) shown++;
+      });
+      none.style.display = (rows.length && !shown) ? "block" : "none";
+    }
+
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        chips.forEach(function (x) { x.classList.remove("on"); });
+        c.classList.add("on");
+        filter = c.dataset.f;
+        apply();
+      });
+    });
+    search.addEventListener("input", apply);
+  })();
+</script>
+
+{% endblock %}

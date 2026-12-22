@@ -1,0 +1,31 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-white fw-bold fs-4 text-decoration-none" href="{% url 'core:home' %}"><img class="logo-mark" src="{% static 'img/logo.svg' %}" alt="">LionLink</a>
+        <p class="mt-3">A brokerage built for working agents. Keep more of what you earn and see every transaction, payout and receipt in one place.</p>
+      </div>
+      <div class="col-6 col-lg-3 offset-lg-1">
+        <h5>Explore</h5>
+        <ul>
+          <li><a href="{% url 'core:about' %}">About LionLink</a></li>
+          <li><a href="{% url 'core:calculator' %}">Savings calculator</a></li>
+          <li><a href="{% url 'core:enquiry' %}">Membership enquiry</a></li>
+          <li><a href="{% url 'accounts:login' %}">Agent log in</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h5>Contact</h5>
+        <ul>
+          <li><i class="bi bi-geo-alt me-2"></i>Race Course Ring Road, Rajkot</li>
+          <li><i class="bi bi-telephone me-2"></i>+91 98250 00000</li>
+          <li><i class="bi bi-envelope me-2"></i>agents@lionlink.in</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>&copy; {% now "Y" %} LionLink Realty Pvt. Ltd.</span><span>Built with Django</span>
+    </div>
+  </div>
+</footer>

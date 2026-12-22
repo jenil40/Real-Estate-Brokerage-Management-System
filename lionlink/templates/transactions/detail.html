@@ -1,0 +1,28 @@
+{% extends "dash_base.html" %}
+{% block title %}{{ t.property_title }} | LionLink{% endblock %}
+{% block nav %}{% if user.is_staff %}{% include "partials/console_nav.html" %}{% else %}{% include "partials/agent_nav.html" %}{% endif %}{% endblock %}
+{% block main %}
+<div class="receipt">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div><h1 style="font-size:1.7rem">{% if t.status == 'paid' %}Payment receipt{% else %}Transaction summary{% endif %}</h1>
+      {% if t.receipt %}<small class="text-muted">Receipt {{ t.receipt.number }} · issued {{ t.receipt.issued_at|date:"d M Y" }}</small>{% endif %}</div>
+    <span class="badge-s s-{{ t.status }}">{{ t.get_status_display }}</span>
+  </div>
+  <div class="mt-4">
+    <div class="line"><span>Property</span><strong>{{ t.property_title }}</strong></div>
+    <div class="line"><span>Location</span><span>{{ t.location }}</span></div>
+    <div class="line"><span>Client</span><span>{{ t.client_name }}</span></div>
+    <div class="line"><span>Agent</span><span>{{ t.agent.get_full_name|default:t.agent.username }}</span></div>
+    <div class="line"><span>Closing date</span><span>{{ t.closing_date|date:"d M Y" }}</span></div>
+    <div class="line"><span>Deal value</span><span>₹{{ t.deal_value|floatformat:2 }}</span></div>
+    <div class="line"><span>Commission at {{ t.commission_rate|floatformat:"-2" }}%</span><span>₹{{ t.commission_amount|floatformat:2 }}</span></div>
+    <div class="line"><span>LionLink fee</span><span>−₹{{ t.platform_fee|floatformat:2 }}</span></div>
+    <div class="line" style="border:0;font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--ok)"><span>Agent payout</span><span>₹{{ t.agent_payout|floatformat:2 }}</span></div>
+  </div>
+  {% if t.disbursement %}<p class="text-muted mt-2 mb-0">Disbursement authorised {{ t.disbursement.authorised_at|date:"d M Y" }}{% if t.disbursement.paid_at %}, paid {{ t.disbursement.paid_at|date:"d M Y" }}{% endif %}.</p>{% endif %}
+  <div class="d-flex gap-2 mt-4 no-print">
+    <button class="btn btn-pine" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print or save as PDF</button>
+    <a class="btn btn-line" href="{% if user.is_staff %}{% url 'console:transactions' %}{% else %}{% url 'transactions:list' %}{% endif %}">Back to list</a>
+  </div>
+</div>
+{% endblock %}
