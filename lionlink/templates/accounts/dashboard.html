@@ -1,0 +1,131 @@
+{% extends "dash_base.html" %}
+{% block title %}Overview | LionLink{% endblock %}
+{% block nav %}{% include "partials/agent_nav.html" %}{% endblock %}
+{% block main %}
+
+<style>
+  /* ===== Agent dashboard (only for this page) ===== */
+  .dx-banner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.5rem;
+    background:linear-gradient(120deg,#0F2A2E 35%,#256168);color:#fff;border-radius:18px;
+    padding:2rem 2.2rem;position:relative;overflow:hidden;box-shadow:0 18px 40px -22px rgba(15,42,46,.8)}
+  .dx-banner:before{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,165,43,.35),transparent 65%)}
+  .dx-banner-text{position:relative;z-index:1}
+  .dx-banner h1{color:#fff;font-size:clamp(1.7rem,3.2vw,2.4rem);margin:.7rem 0 .3rem}
+  .dx-banner p{color:#C4D8D6;margin:0}
+  .dx-banner-figure{position:relative;z-index:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:14px;padding:1.2rem 1.6rem;min-width:230px;backdrop-filter:blur(4px)}
+  .dx-banner-figure small{display:block;color:#C4D8D6}
+  .dx-banner-figure strong{display:block;font-family:var(--font-display);font-size:2.1rem;color:#E2A52B;line-height:1.2}
+  .dx-banner-figure span{color:#C4D8D6;font-size:.9rem}
+
+  .dx-stat{display:flex;align-items:center;gap:1rem;background:#fff;border:1px solid #DCE6E4;
+    border-radius:14px;padding:1.1rem 1.2rem;height:100%;transition:box-shadow .2s,transform .2s}
+  .dx-stat:hover{box-shadow:0 12px 26px -16px rgba(15,42,46,.5);transform:translateY(-2px)}
+  .dx-stat small{color:#5C7276;font-weight:500}
+  .dx-stat .v{font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:#0F2A2E;line-height:1.2}
+  .dx-ico{flex:0 0 52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem}
+  .dx-ico-blue{background:#E1EEFB;color:#1D4E89}
+  .dx-ico-amber{background:#FFF1D6;color:#9A6400}
+  .dx-ico-green{background:#DAF1E6;color:#17694A}
+  .dx-ico-gold{background:#0F2A2E;color:#E2A52B}
+
+  .dx-card{background:#fff;border:1px solid #DCE6E4;border-radius:14px;padding:1.4rem 1.5rem}
+  .dx-card h2,.dx-title{font-size:1.25rem;margin:0}
+  .dx-action{display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;padding:1.1rem .6rem;
+    border:1.5px dashed #BFD0CE;border-radius:12px;text-decoration:none;color:#0F2A2E;font-weight:600;transition:.2s}
+  .dx-action i{font-size:1.6rem;color:#B97F0E}
+  .dx-action:hover{border-style:solid;border-color:#0F2A2E;background:#0F2A2E;color:#fff}
+  .dx-action:hover i{color:#E2A52B}
+
+  .dx-flow{list-style:none;padding:0;margin:1rem 0 0;position:relative}
+  .dx-flow:before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:#DCE6E4}
+  .dx-flow li{display:flex;align-items:center;gap:.8rem;padding:.45rem 0 .45rem 30px;position:relative}
+  .dx-flow li:before{content:"";position:absolute;left:5px;width:14px;height:14px;border-radius:50%;background:#E2A52B;
+    border:3px solid #fff;box-shadow:0 0 0 2px #E2A52B}
+  .dx-flow small{color:#5C7276}
+
+  @media (max-width:575px){
+    .dx-banner{padding:1.4rem}
+    .dx-banner-figure{width:100%}
+  }
+</style>
+
+<!-- Welcome banner -->
+<section class="dx-banner mb-4">
+  <div class="dx-banner-text">
+    <span class="badge-s s-{{ user.agent.status }}">{{ user.agent.get_status_display }}</span>
+    <h1>Hello, {{ user.first_name|default:user.username }}</h1>
+    <p>{{ user.agent.get_plan_display }} member · {{ user.agent.city }} · RERA {{ user.agent.license_no }}</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-gold" href="{% url 'transactions:create' %}"><i class="bi bi-plus-lg me-1"></i>Submit a deal</a>
+      <a class="btn btn-line-light" href="{% url 'core:calculator' %}"><i class="bi bi-calculator me-1"></i>Savings calculator</a>
+    </div>
+  </div>
+  <div class="dx-banner-figure">
+    <small>Gross commission earned</small>
+    <strong>₹{{ gross|floatformat:0 }}</strong>
+    <span>across {{ total_deals }} deal{{ total_deals|pluralize }}</span>
+  </div>
+</section>
+
+<!-- Stat cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="dx-stat">
+      <div class="dx-ico dx-ico-blue"><i class="bi bi-briefcase"></i></div>
+      <div><small>Deals submitted</small><div class="v">{{ total_deals }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dx-stat">
+      <div class="dx-ico dx-ico-amber"><i class="bi bi-hourglass-split"></i></div>
+      <div><small>Awaiting review</small><div class="v">{{ pending }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dx-stat">
+      <div class="dx-ico dx-ico-green"><i class="bi bi-wallet2"></i></div>
+      <div><small>Paid to you</small><div class="v">₹{{ earned|floatformat:0 }}</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dx-stat">
+      <div class="dx-ico dx-ico-gold"><i class="bi bi-send-check"></i></div>
+      <div><small>Payout in progress</small><div class="v">₹{{ awaiting|floatformat:0 }}</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick actions + payout steps -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="dx-card h-100">
+      <h2>Quick actions</h2>
+      <div class="row g-2 mt-1">
+        <div class="col-sm-4"><a class="dx-action" href="{% url 'transactions:create' %}"><i class="bi bi-plus-circle"></i><span>Submit a deal</span></a></div>
+        <div class="col-sm-4"><a class="dx-action" href="{% url 'transactions:list' %}"><i class="bi bi-card-checklist"></i><span>All transactions</span></a></div>
+        <div class="col-sm-4"><a class="dx-action" href="{% url 'transactions:list' %}?status=paid"><i class="bi bi-receipt"></i><span>My receipts</span></a></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="dx-card h-100">
+      <h2>How your payout moves</h2>
+      <ol class="dx-flow">
+        <li><span class="badge-s s-pending">Pending review</span><small>We check your deal</small></li>
+        <li><span class="badge-s s-approved">Authorised</span><small>Payout approved</small></li>
+        <li><span class="badge-s s-paid">Paid</span><small>Receipt is issued</small></li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- Recent transactions -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="dx-title">Recent transactions</h2>
+  <a class="btn btn-line btn-sm" href="{% url 'transactions:list' %}">View all</a>
+</div>
+{% include "transactions/_table.html" with transactions=recent %}
+
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <h1>Close the deal. Keep 90% of the commission.</h1>
+        <p class="lead mt-3">LionLink is a brokerage for independent agents in Gujarat. Register, submit your deals and watch every payout and receipt arrive in one dashboard.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a class="btn btn-gold btn-lg" href="{% url 'accounts:register' %}">Join as an agent</a>
+          <a class="btn btn-line-light btn-lg" href="{% url 'core:calculator' %}">See what you'd save</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>90%</strong>commission kept by you</div>
+          <div><strong>48 hrs</strong>from approval to payout</div>
+          <div><strong>0</strong>desk fees or hidden charges</div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="statement" aria-label="Sample commission statement">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div><h3>Commission statement</h3><small class="text-muted">3 BHK, Kalawad Road, Rajkot</small></div>
+            <span class="stamp">PAID</span>
+          </div>
+          <div class="row-line"><span>Deal value</span><span>₹78,00,000</span></div>
+          <div class="row-line"><span>Commission at 2%</span><span>₹1,56,000</span></div>
+          <div class="row-line"><span>LionLink fee (10%)</span><span>−₹15,600</span></div>
+          <div class="row-line total"><span>Paid to you</span><span>₹1,40,400</span></div>
+          <small class="text-muted">Receipt LL-2026-00001</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Everything an agent needs after the handshake</h2><p>One platform covers onboarding, deal tracking, payouts and paperwork.</p></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><div class="feature"><div class="ico"><i class="bi bi-person-check fs-4"></i></div><h3>Quick onboarding</h3><p>Register with your RERA number and get verified without chasing paperwork.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="feature"><div class="ico"><i class="bi bi-calculator fs-4"></i></div><h3>Savings calculator</h3><p>Enter a deal and see how much more you take home compared with a traditional split.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="feature"><div class="ico"><i class="bi bi-card-checklist fs-4"></i></div><h3>Transaction tracking</h3><p>Follow each deal from submission to authorisation and payment.</p></div></div>
+      <div class="col-md-6 col-lg-3"><div class="feature"><div class="ico"><i class="bi bi-receipt"></i></div><h3>Digital receipts</h3><p>Every payout comes with a numbered receipt you can print or save as PDF.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5"><h2>From first deal to payout in four steps</h2><p class="mt-3">No back-and-forth with accounts. Each step is visible to you and to our team.</p></div>
+      <div class="col-lg-7">
+        <div class="step"><b>1</b><div><h3>Register</h3><p class="mb-0">Create your agent profile and choose a membership plan.</p></div></div>
+        <div class="step"><b>2</b><div><h3>Submit a transaction</h3><p class="mb-0">Add the property, client, deal value and commission rate once the deal closes.</p></div></div>
+        <div class="step"><b>3</b><div><h3>We authorise the disbursement</h3><p class="mb-0">Our team reviews the deal and authorises your payout.</p></div></div>
+        <div class="step"><b>4</b><div><h3>Get paid and download your receipt</h3><p class="mb-0">The receipt appears in your dashboard the moment the payout is marked paid.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="compare">
+      <div class="row g-0">
+        <div class="col-md-6"><div class="col p-4 p-lg-5"><h3>Traditional brokerage</h3><p class="text-muted">Typical 70/30 split</p><div class="big-num">₹1,09,200</div><p class="text-muted mb-0">you keep from a ₹1,56,000 commission</p></div></div>
+        <div class="col-md-6"><div class="col us p-4 p-lg-5 h-100"><h3>LionLink</h3><p style="color:#B9CFCD">Flat 10% platform fee</p><div class="big-num">₹1,40,400</div><p class="mb-0" style="color:#B9CFCD">you keep, which is ₹31,200 more on one deal</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-white" id="enquire">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <h2>Ask about membership</h2>
+        <p class="mt-3 text-muted">Tell us a little about your work. A member of the onboarding team will call you within one working day.</p>
+        <ul class="list-unstyled mt-4">
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>No joining fee for your first 30 days</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Dedicated onboarding contact</li>
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i>Your existing clients stay yours</li>
+        </ul>
+      </div>
+      <div class="col-lg-7">
+        <form method="post" action="{% url 'core:enquiry' %}" class="panel" novalidate>
+          {% csrf_token %}{% include "partials/form_fields.html" %}
+          <button class="btn btn-pine mt-4" type="submit">Send enquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

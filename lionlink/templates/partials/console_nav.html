@@ -1,0 +1,7 @@
+{% with n=request.resolver_match.view_name %}
+<a href="{% url 'console:index' %}" class="{% if n == 'console:index' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Overview</a>
+<a href="{% url 'console:enquiries' %}" class="{% if n == 'console:enquiries' %}active{% endif %}"><i class="bi bi-inbox"></i>Enquiries</a>
+<a href="{% url 'console:agents' %}" class="{% if n == 'console:agents' %}active{% endif %}"><i class="bi bi-people"></i>Agents</a>
+<a href="{% url 'console:transactions' %}" class="{% if n == 'console:transactions' %}active{% endif %}"><i class="bi bi-cash-coin"></i>Transactions</a>
+<a href="/admin/"><i class="bi bi-gear"></i>Django admin</a>
+{% endwith %}

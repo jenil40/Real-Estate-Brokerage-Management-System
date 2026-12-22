@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block footer %}{% endblock %}
+{% block content %}
+<div class="dash">
+  <aside class="side" aria-label="Dashboard menu">
+    <div class="who"><strong>{{ user.get_full_name|default:user.username }}</strong><br><small class="text-muted">{% if user.is_staff %}Administrator{% else %}{{ user.agent.get_plan_display }} agent{% endif %}</small></div>
+    {% block nav %}{% endblock %}
+  </aside>
+  <section class="main">{% block main %}{% endblock %}</section>
+</div>
+{% endblock %}

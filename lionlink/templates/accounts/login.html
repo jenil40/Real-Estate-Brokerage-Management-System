@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Log in | LionLink{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+
+<style>
+  /* ===== Login page (only for this page) ===== */
+  .lg-wrap{min-height:calc(100vh - 62px);display:grid;grid-template-columns:1.05fr 1fr;background:#fff}
+
+  /* Left brand panel */
+  .lg-side{position:relative;overflow:hidden;color:#fff;padding:4rem 3.5rem;display:flex;flex-direction:column;justify-content:center;
+    background:
+      radial-gradient(circle at 85% 12%,rgba(226,165,43,.28),transparent 42%),
+      linear-gradient(140deg,#0F2A2E 40%,#256168)}
+  .lg-side:before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(90deg,transparent 0 70px,rgba(255,255,255,.035) 70px 71px)}
+  .lg-side > *{position:relative}
+  .lg-side h2{color:#fff;font-size:clamp(1.9rem,3.2vw,2.8rem);max-width:15ch}
+  .lg-side p{color:#C4D8D6;max-width:42ch;margin-top:1rem}
+  .lg-points{list-style:none;padding:0;margin:2rem 0 0}
+  .lg-points li{display:flex;align-items:center;gap:.8rem;padding:.55rem 0;color:#E4EFEE}
+  .lg-points i{flex:0 0 36px;height:36px;border-radius:10px;background:rgba(226,165,43,.18);color:#E2A52B;display:grid;place-items:center}
+  .lg-mini{margin-top:2.2rem;max-width:330px;background:#fff;color:#1A2D30;border-radius:14px;padding:1rem 1.2rem;
+    box-shadow:0 24px 40px -20px rgba(0,0,0,.6);transform:rotate(-1.5deg)}
+  .lg-mini .r{display:flex;justify-content:space-between;font-size:.92rem;padding:.25rem 0;color:#5C7276}
+  .lg-mini .t{display:flex;justify-content:space-between;font-family:var(--font-display);font-weight:700;color:#23895F;
+    font-size:1.15rem;border-top:1px dashed #DCE6E4;margin-top:.3rem;padding-top:.5rem}
+
+  /* Right form panel */
+  .lg-main{display:grid;place-items:center;padding:3rem 1.5rem;background:#F2F5F4}
+  .lg-card{width:100%;max-width:440px;background:#fff;border:1px solid #DCE6E4;border-radius:18px;padding:2.3rem 2.2rem;
+    box-shadow:0 30px 60px -38px rgba(15,42,46,.55)}
+  .lg-logo{width:54px;height:54px;border-radius:14px;background:#0F2A2E;color:#E2A52B;display:grid;place-items:center;font-size:1.6rem;margin-bottom:1.1rem}
+  .lg-card h1{font-size:1.9rem;margin-bottom:.3rem}
+  .lg-card .sub{color:#5C7276;margin-bottom:1.6rem}
+
+  .lg-field{position:relative;margin-bottom:1.1rem}
+  .lg-field > i.lead-ico{position:absolute;left:14px;top:41px;color:#7E9594;pointer-events:none}
+  .lg-field .form-control{padding-left:2.7rem;height:50px}
+  .lg-eye{position:absolute;right:6px;top:34px;border:0;background:transparent;color:#5C7276;width:42px;height:42px;border-radius:10px}
+  .lg-eye:hover{background:#F2F5F4;color:#0F2A2E}
+  .lg-field.has-eye .form-control{padding-right:3rem}
+
+  .lg-btn{width:100%;height:52px;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+  .lg-or{display:flex;align-items:center;gap:.8rem;color:#7E9594;font-size:.9rem;margin:1.4rem 0}
+  .lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:#DCE6E4}
+  .lg-alt{display:block;text-align:center;padding:.8rem;border:1.5px solid #0F2A2E;border-radius:10px;color:#0F2A2E;font-weight:600;text-decoration:none;transition:.2s}
+  .lg-alt:hover{background:#0F2A2E;color:#fff}
+  .lg-err{display:flex;gap:.6rem;align-items:flex-start;background:#FBE9E7;color:#9B2C22;border:1px solid #F1C3BD;border-radius:10px;padding:.8rem 1rem;margin-bottom:1.2rem;font-size:.95rem}
+  .lg-secure{display:flex;justify-content:center;gap:.4rem;margin-top:1.3rem;color:#7E9594;font-size:.85rem}
+
+  @media (max-width:991px){
+    .lg-wrap{grid-template-columns:1fr}
+    .lg-side{padding:2.5rem 1.5rem;display:none}
+    .lg-main{padding:2rem 1rem;min-height:calc(100vh - 62px)}
+    .lg-card{padding:1.8rem 1.4rem}
+  }
+</style>
+
+<section class="lg-wrap">
+
+  <!-- Brand panel (hidden on phones) -->
+  <aside class="lg-side" aria-hidden="true">
+    <h2>Your deals, payouts and receipts in one place</h2>
+    <p>Log in to track every transaction from submission to payment.</p>
+    <ul class="lg-points">
+      <li><i class="bi bi-percent"></i>Keep 90% of every commission</li>
+      <li><i class="bi bi-card-checklist"></i>Follow each deal's status live</li>
+      <li><i class="bi bi-receipt"></i>Numbered digital receipts, ready to print</li>
+    </ul>
+    <div class="lg-mini">
+      <div class="r"><span>Commission</span><span>₹1,56,000</span></div>
+      <div class="r"><span>LionLink fee (10%)</span><span>−₹15,600</span></div>
+      <div class="t"><span>Paid to you</span><span>₹1,40,400</span></div>
+    </div>
+  </aside>
+
+  <!-- Form panel -->
+  <div class="lg-main">
+    <div class="lg-card">
+      <div class="lg-logo"><i class="bi bi-person-lock"></i></div>
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to manage your transactions and payouts.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="lg-err" role="alert"><i class="bi bi-exclamation-circle-fill"></i>
+          <span>Incorrect username or password. Check both and try again.</span></div>
+        {% endif %}
+
+        <div class="lg-field">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          <i class="bi bi-person lead-ico"></i>
+          {{ form.username }}
+        </div>
+
+        <div class="lg-field has-eye">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          <i class="bi bi-lock lead-ico"></i>
+          {{ form.password }}
+          <button type="button" class="lg-eye" id="lgEye" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-gold lg-btn" type="submit">Log in <i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <div class="lg-or">New to LionLink?</div>
+      <a class="lg-alt" href="{% url 'accounts:register' %}">Create an agent account</a>
+
+      <div class="lg-secure"><i class="bi bi-shield-lock"></i> Your session is protected</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show / hide password
+  (function () {
+    var btn = document.getElementById("lgEye");
+    var input = document.getElementById("{{ form.password.id_for_label }}");
+    if (!btn || !input) return;
+    btn.addEventListener("click", function () {
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.innerHTML = '<i class="bi bi-eye' + (show ? '-slash' : '') + '"></i>';
+    });
+  })();
+</script>
+
+{% endblock %}

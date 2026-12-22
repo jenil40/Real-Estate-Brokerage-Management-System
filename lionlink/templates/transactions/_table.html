@@ -1,0 +1,21 @@
+{% if transactions %}
+<div class="table-wrap table-responsive">
+  <table class="table table-hover">
+    <thead><tr><th>Property</th><th>Client</th><th class="text-end">Deal value</th><th class="text-end">Your payout</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for t in transactions %}
+      <tr>
+        <td><strong>{{ t.property_title }}</strong><br><small class="text-muted">{{ t.location }} · {{ t.closing_date|date:"d M Y" }}</small></td>
+        <td>{{ t.client_name }}</td>
+        <td class="text-end">₹{{ t.deal_value|floatformat:0 }}</td>
+        <td class="text-end">₹{{ t.agent_payout|floatformat:2 }}</td>
+        <td><span class="badge-s s-{{ t.status }}">{{ t.get_status_display }}</span></td>
+        <td class="text-end"><a class="btn btn-line btn-sm" href="{% url 'transactions:detail' t.pk %}">View</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="table-wrap empty"><i class="bi bi-folder2-open fs-1"></i><p class="mx-auto mt-2">No transactions here yet. Submit your first closed deal to start tracking your payout.</p><a class="btn btn-pine" href="{% url 'transactions:create' %}">Submit a deal</a></div>
+{% endif %}

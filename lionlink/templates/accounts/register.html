@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Join as an agent | LionLink{% endblock %}
+{% block content %}
+
+<style>
+  /* ===== Register page (only for this page) ===== */
+  .rg-hero{background:linear-gradient(120deg,#0F2A2E 40%,#256168);color:#fff;padding:3rem 0 5.5rem;position:relative;overflow:hidden}
+  .rg-hero:before{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 88% 10%,rgba(226,165,43,.28),transparent 40%),
+               repeating-linear-gradient(90deg,transparent 0 70px,rgba(255,255,255,.035) 70px 71px)}
+  .rg-hero .container{position:relative}
+  .rg-hero h1{color:#fff;font-size:clamp(1.9rem,4vw,3rem);max-width:20ch}
+  .rg-hero p{color:#C4D8D6;max-width:52ch;margin:.9rem 0 0;font-size:1.1rem}
+
+  .rg-body{margin-top:-3.2rem;padding-bottom:4rem;position:relative}
+
+  /* Form card */
+  .rg-card{background:#fff;border:1px solid #DCE6E4;border-radius:18px;padding:2rem 2.2rem;
+    box-shadow:0 30px 60px -38px rgba(15,42,46,.6)}
+  .rg-sec{display:flex;align-items:center;gap:.8rem;margin:0 0 1.2rem}
+  .rg-sec + .row{margin-bottom:.4rem}
+  .rg-sec .n{flex:0 0 38px;height:38px;border-radius:10px;background:#0F2A2E;color:#E2A52B;display:grid;place-items:center;font-size:1.15rem}
+  .rg-sec h2{font-size:1.2rem;margin:0}
+  .rg-sec small{display:block;color:#5C7276;font-weight:400;font-size:.9rem;font-family:var(--font-body)}
+  .rg-div{border:0;border-top:1px solid #E5EEEC;margin:1.8rem 0}
+
+  .rg-f{position:relative}
+  .rg-f .form-label{font-weight:600;font-size:.92rem;margin-bottom:.3rem}
+  .rg-f > i.ic{position:absolute;left:14px;top:41px;color:#7E9594;pointer-events:none}
+  .rg-f .form-control,.rg-f .form-select{padding-left:2.7rem;height:50px}
+  .rg-f.pw .form-control{padding-right:3rem}
+  .rg-eye{position:absolute;right:6px;top:34px;border:0;background:transparent;color:#5C7276;width:42px;height:42px;border-radius:10px}
+  .rg-eye:hover{background:#F2F5F4;color:#0F2A2E}
+  .rg-hint{color:#5C7276;font-size:.84rem;margin-top:.3rem}
+  .rg-hint ul{padding-left:1.1rem;margin:.2rem 0 0}
+  .rg-err{color:#BF4338;font-size:.88rem;margin-top:.3rem;display:flex;gap:.35rem;align-items:flex-start}
+  .rg-alert{display:flex;gap:.6rem;background:#FBE9E7;color:#9B2C22;border:1px solid #F1C3BD;border-radius:10px;padding:.8rem 1rem;margin-bottom:1.4rem}
+
+  .rg-submit{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-top:1.8rem}
+  .rg-submit .btn{min-width:220px;height:54px;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+  .rg-note{color:#5C7276;font-size:.88rem;margin-top:1rem;display:flex;gap:.5rem;align-items:flex-start}
+
+  /* Side column */
+  .rg-aside{background:#0F2A2E;color:#D5E6E4;border-radius:18px;padding:1.8rem;height:100%}
+  .rg-aside h3{color:#fff;font-size:1.25rem;margin-bottom:1.2rem}
+  .rg-perk{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .rg-perk:last-of-type{border:0}
+  .rg-perk i{flex:0 0 40px;height:40px;border-radius:11px;background:rgba(226,165,43,.18);color:#E2A52B;display:grid;place-items:center;font-size:1.15rem}
+  .rg-perk strong{display:block;color:#fff}
+  .rg-perk span{font-size:.92rem}
+  .rg-mini{margin-top:1.2rem;background:#fff;color:#1A2D30;border-radius:14px;padding:1rem 1.2rem}
+  .rg-mini .r{display:flex;justify-content:space-between;font-size:.92rem;color:#5C7276;padding:.2rem 0}
+  .rg-mini .t{display:flex;justify-content:space-between;border-top:1px dashed #DCE6E4;margin-top:.3rem;padding-top:.5rem;
+    font-family:var(--font-display);font-weight:700;color:#23895F;font-size:1.1rem}
+
+  @media (max-width:991px){
+    .rg-card{padding:1.5rem 1.2rem}
+    .rg-aside{height:auto}
+    .rg-submit .btn{width:100%}
+  }
+</style>
+
+<section class="rg-hero">
+  <div class="container">
+    <h1>Join LionLink as an agent</h1>
+    <p>Create your account in a few minutes. We verify your RERA registration before your first payout.</p>
+  </div>
+</section>
+
+<section class="rg-body">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- ============ FORM ============ -->
+      <div class="col-lg-8 order-2 order-lg-1">
+        <form method="post" class="rg-card" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors or form.errors %}
+          <div class="rg-alert" role="alert"><i class="bi bi-exclamation-circle-fill"></i>
+            <span>Some details need your attention. Fix the fields marked in red and try again.</span></div>
+          {% endif %}
+
+          <!-- 1. Personal -->
+          <div class="rg-sec"><span class="n"><i class="bi bi-person"></i></span>
+            <div><h2>Personal details</h2><small>Your name and how we can reach you</small></div></div>
+          <div class="row g-3">
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label><i class="bi bi-person ic"></i>{{ form.first_name }}
+              {% for e in form.first_name.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label><i class="bi bi-person ic"></i>{{ form.last_name }}
+              {% for e in form.last_name.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.email.id_for_label }}">Email address</label><i class="bi bi-envelope ic"></i>{{ form.email }}
+              {% for e in form.email.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.phone.id_for_label }}">Phone number</label><i class="bi bi-telephone ic"></i>{{ form.phone }}
+              {% for e in form.phone.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+          </div>
+
+          <hr class="rg-div">
+
+          <!-- 2. Professional -->
+          <div class="rg-sec"><span class="n"><i class="bi bi-building"></i></span>
+            <div><h2>Professional details</h2><small>Used to verify your registration</small></div></div>
+          <div class="row g-3">
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.city.id_for_label }}">City</label><i class="bi bi-geo-alt ic"></i>{{ form.city }}
+              {% for e in form.city.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f"><label class="form-label" for="{{ form.license_no.id_for_label }}">RERA registration no.</label><i class="bi bi-patch-check ic"></i>{{ form.license_no }}
+              {% for e in form.license_no.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-12 rg-f"><label class="form-label" for="{{ form.plan.id_for_label }}">Membership plan</label><i class="bi bi-award ic"></i>{{ form.plan }}
+              <div class="rg-hint">Both plans keep 90% of every commission.</div>
+              {% for e in form.plan.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+          </div>
+
+          <hr class="rg-div">
+
+          <!-- 3. Account -->
+          <div class="rg-sec"><span class="n"><i class="bi bi-shield-lock"></i></span>
+            <div><h2>Account security</h2><small>Choose a username and a strong password</small></div></div>
+          <div class="row g-3">
+            <div class="col-12 rg-f"><label class="form-label" for="{{ form.username.id_for_label }}">Username</label><i class="bi bi-at ic"></i>{{ form.username }}
+              {% if form.username.help_text %}<div class="rg-hint">{{ form.username.help_text|safe }}</div>{% endif %}
+              {% for e in form.username.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f pw"><label class="form-label" for="{{ form.password1.id_for_label }}">Password</label><i class="bi bi-lock ic"></i>{{ form.password1 }}
+              <button type="button" class="rg-eye" data-target="{{ form.password1.id_for_label }}" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              {% for e in form.password1.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-md-6 rg-f pw"><label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password</label><i class="bi bi-lock-fill ic"></i>{{ form.password2 }}
+              <button type="button" class="rg-eye" data-target="{{ form.password2.id_for_label }}" aria-label="Show password"><i class="bi bi-eye"></i></button>
+              {% for e in form.password2.errors %}<div class="rg-err"><i class="bi bi-x-circle"></i>{{ e }}</div>{% endfor %}</div>
+            <div class="col-12"><div class="rg-hint">{{ form.password1.help_text|safe }}</div></div>
+          </div>
+
+          <div class="rg-submit">
+            <span>Already a member? <a href="{% url 'accounts:login' %}"><strong>Log in</strong></a></span>
+            <button class="btn btn-gold" type="submit">Create account <i class="bi bi-arrow-right"></i></button>
+          </div>
+          <div class="rg-note"><i class="bi bi-info-circle"></i><span>Your profile stays in "Pending verification" until our team confirms your RERA registration.</span></div>
+        </form>
+      </div>
+
+      <!-- ============ SIDE ============ -->
+      <div class="col-lg-4 order-1 order-lg-2">
+        <aside class="rg-aside">
+          <h3>Why agents join LionLink</h3>
+          <div class="rg-perk"><i class="bi bi-percent"></i><div><strong>Keep 90% of commission</strong><span>A flat 10% platform fee, nothing hidden.</span></div></div>
+          <div class="rg-perk"><i class="bi bi-card-checklist"></i><div><strong>Track every deal</strong><span>See each transaction from submission to payout.</span></div></div>
+          <div class="rg-perk"><i class="bi bi-receipt"></i><div><strong>Digital receipts</strong><span>Numbered receipts you can print or save as PDF.</span></div></div>
+          <div class="rg-mini">
+            <div class="r"><span>Commission</span><span>₹1,56,000</span></div>
+            <div class="r"><span>LionLink fee (10%)</span><span>−₹15,600</span></div>
+            <div class="t"><span>Paid to you</span><span>₹1,40,400</span></div>
+          </div>
+        </aside>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  // Show / hide password buttons
+  document.querySelectorAll(".rg-eye").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.target);
+      if (!input) return;
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.innerHTML = '<i class="bi bi-eye' + (show ? '-slash' : '') + '"></i>';
+    });
+  });
+</script>
+
+{% endblock %}
