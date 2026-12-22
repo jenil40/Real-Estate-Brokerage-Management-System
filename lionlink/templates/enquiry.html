@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Membership enquiry | LionLink{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="row justify-content-center"><div class="col-lg-8">
+      <h1 style="font-size:clamp(2rem,4vw,3rem)">Membership enquiry</h1>
+      <p class="text-muted mt-2 mb-4">Share your details and we will call you within one working day.</p>
+      <form method="post" class="panel" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-pine mt-4" type="submit">Send enquiry</button></form>
+    </div></div>
+  </div>
+</section>
+{% endblock %}

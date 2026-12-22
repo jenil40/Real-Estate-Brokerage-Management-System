@@ -1,0 +1,157 @@
+{% extends "dash_base.html" %}
+{% block title %}Enquiries | LionLink{% endblock %}
+{% block nav %}{% include "partials/console_nav.html" %}{% endblock %}
+{% block main %}
+
+<style>
+  /* ===== Admin: Enquiries page (only for this page) ===== */
+  .eq-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;
+    background:linear-gradient(120deg,#0F2A2E 35%,#256168);color:#fff;border-radius:18px;padding:1.7rem 2rem;
+    position:relative;overflow:hidden;box-shadow:0 18px 40px -24px rgba(15,42,46,.8);margin-bottom:1.4rem}
+  .eq-head:before{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,165,43,.35),transparent 65%)}
+  .eq-head > *{position:relative}
+  .eq-head h1{color:#fff;font-size:clamp(1.6rem,3vw,2.2rem);margin:0}
+  .eq-head p{color:#C4D8D6;margin:.3rem 0 0}
+  .eq-count{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:.8rem 1.3rem;text-align:center;min-width:150px}
+  .eq-count strong{display:block;font-family:var(--font-display);font-size:2rem;color:#E2A52B;line-height:1.1}
+  .eq-count span{color:#C4D8D6;font-size:.88rem}
+
+  /* Toolbar */
+  .eq-bar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between;margin-bottom:1rem}
+  .eq-search{position:relative;flex:1 1 280px;max-width:420px}
+  .eq-search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#7E9594}
+  .eq-search input{padding-left:2.6rem;height:46px}
+  .eq-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .eq-chip{display:inline-flex;align-items:center;gap:.4rem;border:1.5px solid #DCE6E4;background:#fff;color:#1A2D30;border-radius:99px;
+    padding:.35rem .95rem;font-size:.9rem;font-weight:500;text-decoration:none;transition:.15s}
+  .eq-chip:hover{border-color:#0F2A2E;color:#0F2A2E}
+  .eq-chip.on{background:#0F2A2E;border-color:#0F2A2E;color:#fff}
+  .eq-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .d-new{background:#E2A52B}.d-contacted{background:#3B82C4}.d-onboarded{background:#23895F}.d-closed{background:#8A9A98}
+
+  /* Table */
+  .eq-table{background:#fff;border:1px solid #DCE6E4;border-radius:16px;overflow:hidden;box-shadow:0 18px 36px -30px rgba(15,42,46,.5)}
+  .eq-table .table{margin:0;min-width:980px}
+  .eq-table thead th{background:#F2F5F4;color:#5C7276;font-size:.82rem;font-weight:600;padding:.9rem 1rem;border-bottom:1px solid #DCE6E4;white-space:nowrap}
+  .eq-table tbody td{padding:1rem;vertical-align:middle;border-color:#EDF2F1}
+  .eq-table tbody tr:hover{background:#F8FBFA}
+
+  .eq-person{display:flex;align-items:center;gap:.85rem}
+  .eq-av{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;
+    color:#E2A52B;background:#0F2A2E;font-size:1.05rem}
+  .eq-person strong{display:block;color:#0F2A2E;line-height:1.25}
+  .eq-person small{color:#5C7276}
+
+  .eq-contact a{display:flex;align-items:center;gap:.45rem;color:#1A2D30;text-decoration:none;line-height:1.7;font-size:.94rem}
+  .eq-contact a i{color:#B97F0E}
+  .eq-contact a:hover{color:#256168;text-decoration:underline}
+
+  .eq-city{display:inline-flex;align-items:center;gap:.4rem}
+  .eq-city i{color:#B97F0E}
+  .eq-exp{display:inline-block;background:#E8F0EE;color:#256168;font-weight:600;font-size:.86rem;border-radius:99px;padding:.2rem .7rem;white-space:nowrap}
+  .eq-msg{max-width:280px;color:#3B4E52;font-size:.93rem;line-height:1.5;border-left:3px solid #E2A52B;padding-left:.7rem}
+
+  .eq-status{display:flex;flex-direction:column;gap:.5rem;min-width:175px}
+  .eq-status form{display:flex;gap:.4rem}
+  .eq-status .form-select{border-radius:8px;height:36px}
+  .eq-status .btn{height:36px;padding:0 .8rem}
+
+  .eq-empty{text-align:center;padding:3.2rem 1rem;color:#5C7276}
+  .eq-empty i{font-size:2.5rem;display:block;margin-bottom:.4rem;color:#9DB4B1}
+  #eqNone{display:none}
+
+  @media (max-width:575px){
+    .eq-head{padding:1.3rem}
+    .eq-search{max-width:none}
+  }
+</style>
+
+<!-- Header -->
+<section class="eq-head">
+  <div>
+    <h1>Membership enquiries</h1>
+    <p>Call new leads, follow up and mark them as onboarded.</p>
+  </div>
+  <div class="eq-count">
+    <strong>{{ enquiries|length }}</strong>
+    <span>{% if status %}in this filter{% else %}total enquiries{% endif %}</span>
+  </div>
+</section>
+
+<!-- Search + status filter -->
+<div class="eq-bar">
+  <div class="eq-search">
+    <i class="bi bi-search"></i>
+    <input type="search" id="eqSearch" class="form-control" placeholder="Search by name, city, phone or email" aria-label="Search enquiries">
+  </div>
+  <nav class="eq-chips" aria-label="Filter by status">
+    <a class="eq-chip {% if not status %}on{% endif %}" href="{% url 'console:enquiries' %}">All</a>
+    {% for k,v in statuses %}
+    <a class="eq-chip {% if status == k %}on{% endif %}" href="?status={{ k }}"><span class="eq-dot d-{{ k }}"></span>{{ v }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+<!-- Table -->
+<div class="eq-table table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr><th>Applicant</th><th>Contact</th><th>City</th><th>Experience</th><th>Message</th><th>Status</th></tr>
+    </thead>
+    <tbody id="eqBody">
+      {% for e in enquiries %}
+      <tr data-row>
+        <td>
+          <div class="eq-person">
+            <span class="eq-av">{{ e.name|slice:":1"|upper }}</span>
+            <div><strong>{{ e.name }}</strong><small><i class="bi bi-calendar3"></i> {{ e.created_at|date:"d M Y, h:i A" }}</small></div>
+          </div>
+        </td>
+        <td class="eq-contact">
+          <a href="tel:{{ e.phone }}"><i class="bi bi-telephone-fill"></i>{{ e.phone }}</a>
+          <a href="mailto:{{ e.email }}"><i class="bi bi-envelope-fill"></i>{{ e.email }}</a>
+        </td>
+        <td>{% if e.city %}<span class="eq-city"><i class="bi bi-geo-alt-fill"></i>{{ e.city }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+        <td><span class="eq-exp">{{ e.experience_years }} yr{{ e.experience_years|pluralize }}</span></td>
+        <td><div class="eq-msg" title="{{ e.message }}">{{ e.message|truncatechars:110 }}</div></td>
+        <td>
+          <div class="eq-status">
+            <span class="badge-s s-{{ e.status }}">{{ e.get_status_display }}</span>
+            <form method="post" action="{% url 'console:enquiry_status' e.pk %}">
+              {% csrf_token %}
+              <select name="status" class="form-select form-select-sm" aria-label="Status for {{ e.name }}">
+                {% for k,v in statuses %}<option value="{{ k }}" {% if e.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+              </select>
+              <button class="btn btn-pine btn-sm" type="submit">Save</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="eq-empty"><i class="bi bi-inbox"></i>No enquiries match this filter. New requests from the website will appear here.</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="eq-empty" id="eqNone"><i class="bi bi-search"></i>No enquiries match your search. Try another name, city or number.</div>
+</div>
+
+<script>
+  // Live search across the rows that are already on the page
+  (function () {
+    var rows = Array.prototype.slice.call(document.querySelectorAll("#eqBody tr[data-row]"));
+    var input = document.getElementById("eqSearch");
+    var none = document.getElementById("eqNone");
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      rows.forEach(function (r) {
+        var ok = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+        r.style.display = ok ? "" : "none";
+        if (ok) shown++;
+      });
+      none.style.display = (rows.length && !shown) ? "block" : "none";
+    });
+  })();
+</script>
+
+{% endblock %}

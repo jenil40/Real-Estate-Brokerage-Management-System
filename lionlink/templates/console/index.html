@@ -1,0 +1,30 @@
+{% extends "dash_base.html" %}
+{% block title %}Admin overview | LionLink{% endblock %}
+{% block nav %}{% include "partials/console_nav.html" %}{% endblock %}
+{% block main %}
+<h1 style="font-size:2rem" class="mb-4">Business overview</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="stat"><small>Agents</small><div class="v">{{ agent_count }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat"><small>New enquiries</small><div class="v">{{ new_enquiries }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat"><small>Deals to review</small><div class="v">{{ awaiting }}</div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat"><small>Payouts to release</small><div class="v">{{ to_pay }}</div></div></div>
+  <div class="col-6 col-xl-6"><div class="stat"><small>Total deal volume</small><div class="v">₹{{ volume|floatformat:0 }}</div></div></div>
+  <div class="col-6 col-xl-6"><div class="stat"><small>Platform fees earned</small><div class="v">₹{{ fees|floatformat:0 }}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="d-flex justify-content-between mb-2"><h2 style="font-size:1.3rem">Latest enquiries</h2><a href="{% url 'console:enquiries' %}">View all</a></div>
+    <div class="table-wrap table-responsive"><table class="table"><tbody>
+      {% for e in latest_enquiries %}<tr><td><strong>{{ e.name }}</strong><br><small class="text-muted">{{ e.city|default:"No city" }} · {{ e.created_at|date:"d M" }}</small></td><td class="text-end"><span class="badge-s s-{{ e.status }}">{{ e.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td class="empty">No enquiries yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+  <div class="col-xl-6">
+    <div class="d-flex justify-content-between mb-2"><h2 style="font-size:1.3rem">Latest transactions</h2><a href="{% url 'console:transactions' %}">View all</a></div>
+    <div class="table-wrap table-responsive"><table class="table"><tbody>
+      {% for t in latest_txns %}<tr><td><strong>{{ t.property_title }}</strong><br><small class="text-muted">{{ t.agent.get_full_name|default:t.agent.username }}</small></td><td class="text-end"><span class="badge-s s-{{ t.status }}">{{ t.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td class="empty">No transactions yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}
